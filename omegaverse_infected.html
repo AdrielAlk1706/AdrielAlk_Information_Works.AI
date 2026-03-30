@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZONA ROJA — Informe de Infectados</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;600;700&display=swap');
+:root{--red:#c0392b;--red2:#7b0000;--acid:#39ff14;--warn:#ff6b00;--bg:#050505;--bg2:#0a0a0a;--bg3:#111;--text:#d4d4d4;--muted:#555;--border:#1a1a1a;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Barlow Condensed',sans-serif;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.15) 2px,rgba(0,0,0,.15) 4px);pointer-events:none;z-index:9999;}
+/* HEADER */
+.hdr{position:relative;padding:60px 40px 40px;border-bottom:1px solid var(--red2);background:linear-gradient(180deg,#1a0000 0%,var(--bg) 100%);overflow:hidden;}
+.hdr::after{content:'CLASSIFIED';position:absolute;top:20px;right:-30px;font-family:'Bebas Neue',sans-serif;font-size:80px;color:rgba(192,57,43,.06);transform:rotate(-8deg);pointer-events:none;letter-spacing:4px;}
+.bio-tag{display:inline-block;background:var(--red);color:#fff;font-family:'Share Tech Mono',monospace;font-size:11px;padding:3px 10px;letter-spacing:3px;margin-bottom:16px;}
+.hdr h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(48px,8vw,90px);line-height:.9;letter-spacing:2px;color:#fff;}
+.hdr h1 span{color:var(--red);display:block;}
+.hdr-sub{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--muted);margin-top:18px;letter-spacing:2px;}
+.hdr-sub b{color:var(--warn);}
+.threat{display:inline-flex;align-items:center;gap:10px;background:#1a0000;border:1px solid var(--red);padding:8px 20px;margin-top:24px;font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;color:var(--red);}
+.dot{width:10px;height:10px;background:var(--red);border-radius:50%;animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.3;transform:scale(.6);}}
+/* SECCIÓN */
+.sec{padding:50px 40px;border-bottom:1px solid var(--border);}
+.sec-label{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:4px;margin-bottom:8px;}
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:2px;color:#fff;margin-bottom:30px;}
+.sec-title span{color:var(--red);}
+/* TARJETAS INFECTADOS */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
+.card{background:var(--bg2);border:1px solid var(--border);padding:22px;position:relative;overflow:hidden;transition:border-color .3s;}
+.card:hover{border-color:var(--red2);}
+.card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;}
+.card.low::before{background:var(--muted);}
+.card.med::before{background:var(--warn);}
+.card.high::before{background:var(--red);}
+.card.rare::before{background:var(--acid);}
+.card-name{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:#fff;}
+.card-type{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;margin-bottom:12px;}
+.card.low .card-type{color:var(--muted);}
+.card.med .card-type{color:var(--warn);}
+.card.high .card-type{color:var(--red);}
+.card.rare .card-type{color:var(--acid);}
+.card p{font-size:14px;line-height:1.55;color:#999;font-weight:300;}
+.card p b{color:var(--text);font-weight:600;}
+.badge{display:inline-block;font-family:'Share Tech Mono',monospace;font-size:9px;padding:2px 7px;border:1px solid;margin-top:10px;margin-right:4px;}
+.badge.danger{border-color:var(--red);color:var(--red);}
+.badge.warn{border-color:var(--warn);color:var(--warn);}
+.badge.ok{border-color:#2a5;color:#2a5;}
+.badge.rare-b{border-color:var(--acid);color:var(--acid);}
+/* DIVISIÓN TIPOS */
+.type-divider{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:5px;color:var(--muted);border-left:3px solid var(--muted);padding-left:12px;margin:28px 0 18px;}
+.type-divider.rare-div{border-color:var(--acid);color:var(--acid);}
+/* LOCACIONES */
+.loc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;}
+.loc{background:var(--bg2);border:1px solid var(--border);overflow:hidden;}
+.loc-head{background:#0f0f0f;border-bottom:1px solid var(--border);padding:18px 22px;}
+.loc-num{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--red);letter-spacing:3px;}
+.loc-name{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;color:#fff;line-height:1.1;}
+.loc-addr{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);margin-top:4px;}
+.loc-body{padding:18px 22px;}
+.loc-body p{font-size:13px;line-height:1.6;color:#888;font-weight:300;margin-bottom:14px;}
+.pro-con{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+.pro,.con{padding:10px 12px;font-size:12px;line-height:1.5;}
+.pro{background:#001a00;border:1px solid #1a3a1a;color:#5a8a5a;}
+.pro strong{color:#6db96d;display:block;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;margin-bottom:4px;}
+.con{background:#1a0000;border:1px solid #3a1a1a;color:#8a5a5a;}
+.con strong{color:#c07070;display:block;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;margin-bottom:4px;}
+/* FOOTER */
+.ftr{padding:40px;text-align:center;border-top:1px solid var(--border);}
+.ftr p{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:2px;line-height:1.8;}
+.ftr b{color:var(--red);}
+hr{border:none;border-top:1px solid var(--border);margin:20px 0;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="bio-tag">⬤ TRANSMISIÓN EN VIVO — CLASIFICADO</div>
+  <h1>INFORME <span>ZONA ROJA</span></h1>
+  <p class="hdr-sub">SECTOR: <b>DISTRITO CENTRAL</b> &nbsp;|&nbsp; CLASIFICACIÓN: <b>EXTREMA</b> &nbsp;|&nbsp; INFECTADOS CATALOGADOS: <b>9 TIPOS</b></p>
+  <div class="threat"><div class="dot"></div> AMENAZA EXTREMA — ACCESO RESTRINGIDO</div>
+</div>
+
+<!-- INFECTADOS COMUNES -->
+<div class="sec">
+  <p class="sec-label">// CATÁLOGO BIOLÓGICO</p>
+  <p class="sec-title">TIPOS DE <span>INFECTADOS</span></p>
+
+  <div class="type-divider">CATEGORÍA I — COMUNES</div>
+  <div class="grid">
+
+    <div class="card low">
+      <p class="card-name">SLEEPERS</p>
+      <p class="card-type">// DORMITANTES</p>
+      <p>Estado pasivo y vagante. Reaccionan solo ante <b>movimientos bruscos</b> o sonidos extremos. Lentos, solitarios. Infección baja.<br><br><b>5%</b> de víctimas presentan síntomas.</p>
+      <span class="badge ok">LENTO</span>
+      <span class="badge ok">SOLITARIO</span>
+      <span class="badge warn">MORDIDA</span>
+    </div>
+
+    <div class="card med">
+      <p class="card-name">IMITANTS</p>
+      <p class="card-type">// IMITANTES</p>
+      <p>Imitan voces para atraer víctimas. Señal clave: <b>siseo de 5 segundos</b> antes de imitar. Evitar alejándose lento si van solos.<br><br><b>No usar con Observers o Trackers.</b></p>
+      <span class="badge warn">ENGAÑO VOCAL</span>
+      <span class="badge warn">GRUPOS DE 2-3</span>
+      <span class="badge danger">FLUIDOS</span>
+    </div>
+
+    <div class="card med">
+      <p class="card-name">OBSERVERS</p>
+      <p class="card-type">// OBSERVADORES</p>
+      <p>Visión en oscuridad y hasta <b>1km</b>. Rastrean punto vulnerable de sus objetivos. Confundir con movimientos impredecibles.<br><br><b>No intentar si van con Tracker.</b></p>
+      <span class="badge warn">VISIÓN 1KM</span>
+      <span class="badge warn">NOCTURNO</span>
+      <span class="badge danger">GRUPO MIXTO</span>
+    </div>
+
+    <div class="card high">
+      <p class="card-name">TRACKERS</p>
+      <p class="card-type">// RASTREADORES</p>
+      <p>Detectan feromonas a <b>5km</b>. 70% del tiempo en grupo. Neutralizables cubriendo aroma solo si van solos o con Imitants.<br><br><b>No intentar con Observer.</b></p>
+      <span class="badge danger">FEROMONAS 5KM</span>
+      <span class="badge danger">RASGUÑOS</span>
+      <span class="badge danger">INFECCIÓN ALTA</span>
+    </div>
+
+    <div class="card high">
+      <p class="card-name">HERDS</p>
+      <p class="card-type">// MANADAS</p>
+      <p>Grupos de <b>5–10</b> actuando como mente colmena. Emboscadas coordinadas desde distintos ángulos. Se comunican con gruñidos.<br><br><b>No hay forma de evitarlos en manada.</b></p>
+      <span class="badge danger">MENTE COLMENA</span>
+      <span class="badge danger">EMBOSCADA</span>
+      <span class="badge danger">LETAL ×6+</span>
+    </div>
+
+    <div class="card high">
+      <p class="card-name">HUNTERS</p>
+      <p class="card-type">// CAZADORES — MÁS PELIGROSO COMÚN</p>
+      <p>Cazan por <b>placer</b>, no por hambre. Acorralan y desgarran lentamente. Imposibles de esquivar. Se integran en Herds.<br><br><b>60% de víctimas mueren antes de infectarse.</b></p>
+      <span class="badge danger">IMPOSIBLE EVADIR</span>
+      <span class="badge danger">FEROMONAS</span>
+      <span class="badge danger">AGRESIVIDAD MÁXIMA</span>
+    </div>
+
+  </div>
+
+  <div class="type-divider rare-div">CATEGORÍA II — RAROS</div>
+  <div class="grid">
+
+    <div class="card rare">
+      <p class="card-name">COLOSSUS</p>
+      <p class="card-type">// GUARDIÁN</p>
+      <p>Guardan zonas "sagradas" autoproclamadas. Fuerza bruta letal de un golpe, pero <b>domesticables</b> con comida o respeto a su territorio.<br><br><b>No infectan.</b> Solo atacan si los provocas.</p>
+      <span class="badge rare-b">DOMESTICABLE</span>
+      <span class="badge ok">NO INFECTA</span>
+      <span class="badge warn">FUERZA BRUTAL</span>
+    </div>
+
+    <div class="card rare">
+      <p class="card-name">DENIERS</p>
+      <p class="card-type">// NEGACIONISTAS</p>
+      <p>Conservan <b>conciencia y recuerdos</b> pero niegan estar infectados. Pasivos, raramente agresivos. Marcas visibles de infección.<br><br><b>5%</b> de víctimas presentan síntomas.</p>
+      <span class="badge warn">CONCIENCIA ACTIVA</span>
+      <span class="badge warn">RASGUÑOS</span>
+      <span class="badge ok">RARO AGRESIVO</span>
+    </div>
+
+    <div class="card rare">
+      <p class="card-name">ENIGMA</p>
+      <p class="card-type">// CLASIFICACIÓN DESCONOCIDA</p>
+      <p><em>Sin información disponible.</em><br><br>Datos clasificados o destruidos. Nivel de amenaza y propagación: desconocidos.<br><br><b>Protocolo: evasión inmediata.</b></p>
+      <span class="badge rare-b">??? DESCONOCIDO</span>
+      <span class="badge danger">DATOS ELIMINADOS</span>
+    </div>
+
+  </div>
+</div>
+
+<!-- LOCACIONES -->
+<div class="sec">
+  <p class="sec-label">// MAPA DE OPERACIONES</p>
+  <p class="sec-title">LOCACIONES <span>PRINCIPALES</span></p>
+  <div class="loc-grid">
+
+    <div class="loc">
+      <div class="loc-head">
+        <p class="loc-num">// LOC-01</p>
+        <p class="loc-name">RIDGEMONT INDUSTRIES</p>
+        <p class="loc-addr">Torre corporativa 34 pisos — Av. Central 1400</p>
+      </div>
+      <div class="loc-body">
+        <p>Sede de tecnología sustentable e <b>investigación médica experimental</b>. Laboratorios sellados en pisos 26–33 con material biológico sin identificar. Generadores activos en pisos intermedios. Acceso al helipuerto en piso 34.</p>
+        <hr>
+        <div class="pro-con">
+          <div class="pro"><strong>✓ VENTAJAS</strong>Generadores activos. Farmacéuticos en pisos altos. Helipuerto operativo. Cierres automáticos como barrera natural.</div>
+          <div class="con"><strong>✗ RIESGOS</strong>Sleepers en pisos medios. Trackers por ventilación. Imitants imitando alarmas. Metro en subsuelo B1–B3. Riesgo biológico pisos 26+.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="loc">
+      <div class="loc-head">
+        <p class="loc-num">// LOC-02</p>
+        <p class="loc-name">HOSPITAL MONTENEGRO-JONES</p>
+        <p class="loc-addr">Complejo 8 edificios — Calle Salud Norte 200</p>
+      </div>
+      <div class="loc-body">
+        <p>Primer punto de colapso del distrito. Capacidad para 1.200 camas. <b>Mayor reserva médica</b> de la zona: antibióticos, insulina, antídotos experimentales. Morgue refrigerada con baja actividad de infectados.</p>
+        <hr>
+        <div class="pro-con">
+          <div class="pro"><strong>✓ VENTAJAS</strong>Máxima reserva médica. Quirófanos sellados. Aislamiento en pabellón C. Morgue fría con escasa actividad.</div>
+          <div class="con"><strong>✗ RIESGOS</strong>Mayor concentración de infectados en Urgencias. Observers en techos. Herds en túneles subterráneos con Hunter documentado.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="loc">
+      <div class="loc-head">
+        <p class="loc-num">// LOC-03</p>
+        <p class="loc-name">UNIVERSIDAD OCEAN WEST</p>
+        <p class="loc-addr">Campus 14 ha, 30 edificios — Blvd. Académico 900</p>
+      </div>
+      <div class="loc-body">
+        <p>Facultades de Ciencias, Medicina e Ingeniería. Biblioteca con 400.000 volúmenes. CIT con servidores y comunicación de largo alcance. <b>Estadio Kramer Field</b>: estimado 15–20 Herds con Hunter integrado.</p>
+        <hr>
+        <div class="pro-con">
+          <div class="pro"><strong>✓ VENTAJAS</strong>Biblioteca irremplazable. Labs de síntesis química. Residencias defendibles. CIT con comunicaciones reparables.</div>
+          <div class="con"><strong>✗ RIESGOS</strong>Plazas abiertas dominadas por Observers. Imitants imitando campanadas. Túneles oscuros con Trackers. Sleepers en residencias.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="loc">
+      <div class="loc-head">
+        <p class="loc-num">// LOC-04</p>
+        <p class="loc-name">HÉLIX MALL</p>
+        <p class="loc-addr">5 niveles, 340 tiendas — Av. Comercio 500</p>
+      </div>
+      <div class="loc-body">
+        <p>Mayor centro comercial del distrito. Torre Helíx con 80 habitaciones sellables. Sala de seguridad con cámaras parcialmente activas. <b>Colossus documentado</b> en estacionamiento B3 considerando ese sector su territorio.</p>
+        <hr>
+        <div class="pro-con">
+          <div class="pro"><strong>✓ VENTAJAS</strong>Mayor reserva de bienes. Habitaciones defendibles. Cámaras de vigilancia activas. Techo con visión distrital.</div>
+          <div class="con"><strong>✗ RIESGOS</strong>Nivel 4 con Trackers permanentes por olores orgánicos. Observers en galerías abiertas. Imitants en megafonía. Colossus en B3.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="ftr">
+  <p><b>OMEGAVERSE ZOMBIE ACT</b> — INFORME OPERATIVO CLASIFICADO<br>
+  SECTOR DISTRITO CENTRAL &nbsp;·&nbsp; ZONA ROJA &nbsp;·&nbsp; CLASIFICACIÓN: <b>EXTREMA</b><br><br>
+  <i>Información sensible. Distribución no autorizada penada bajo Protocolo de Emergencia Biológica.</i><br><br>
+  ⬤ &nbsp; TRANSMISIÓN ACTIVA &nbsp; ⬤</p>
+</div>
+
+</body>
+</html>
